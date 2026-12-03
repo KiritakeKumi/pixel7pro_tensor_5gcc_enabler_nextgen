@@ -1,0 +1,6 @@
+id=p7pro_gfe4j_ca
+name=Pixel 7 Pro GFE4J NR CA
+version=1.5-preserve-50mhz-test
+versionCode=6
+author=Local test build
+description=Keeps n28 10 and 30 MHz plus the previous 50 MHz n41C and n78C entries alongside the wider combinations.
