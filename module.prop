@@ -1,6 +1,6 @@
 id=p7pro_gfe4j_ca
 name=Pixel 7 Pro GFE4J NR CA
-version=1.8-nsa-b3-n78c-test
-versionCode=9
+version=1.9-nsa-anchors-test
+versionCode=10
 author=Local test build
-description=GFE4J CA profiles with LTE B3 + n78C 100+100 MHz NSA and n28A+n41C 30+100+60 MHz SA.
+description=GFE4J NSA B1/B3+n78C, B3+n41C and B39/B40+n41A, with prior SA CA and PC1.5 tooling.
