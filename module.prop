@@ -2,5 +2,5 @@ id=p7pro_gfe4j_ca
 name=Pixel 7 Pro GFE4J NR CA
 version=1.9-nsa-anchors-test
 versionCode=10
-author=Local test build
+author=kiritake kumi
 description=GFE4J NSA B1/B3+n78C, B3+n41C and B39/B40+n41A, with prior SA CA and PC1.5 tooling.
