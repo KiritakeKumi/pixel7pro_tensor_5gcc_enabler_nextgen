@@ -1,5 +1,7 @@
 #!/system/bin/sh
-[ "$(getprop ro.boot.hardware.sku)" = GFE4J ] && [ "$(getprop ro.vendor.build.fingerprint)" = 'google/cheetah/cheetah:16/BP4A.251205.006/14401865:user/release-keys' ] || abort "! This module requires GFE4J and the matching vendor build."
+[ -r "$MODPATH/compatibility.sh" ] || abort "! Missing compatibility checks."
+. "$MODPATH/compatibility.sh"
+supports_vendor_build || abort "! This module requires GFE4J and a supported Android 16 or 17 vendor build."
 check_profile() {
   actual=$(sha256sum "/vendor/firmware/uecapconfig/$1.binarypb") || abort "! Cannot verify $1"
   actual=${actual%% *}
