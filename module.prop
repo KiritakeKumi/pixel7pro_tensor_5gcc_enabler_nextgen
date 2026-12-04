@@ -1,6 +1,6 @@
 id=p7pro_gfe4j_ca
 name=Pixel 7 Pro GFE4J NR CA
-version=1.6-android16-17-test
-versionCode=7
+version=1.8-nsa-b3-n78c-test
+versionCode=9
 author=Local test build
-description=Supports matching GFE4J Android 16 and 17 builds. Keeps n28 10 and 30 MHz and the previous 50 MHz n41C and n78C entries alongside the wider combinations.
+description=GFE4J CA profiles with LTE B3 + n78C 100+100 MHz NSA and n28A+n41C 30+100+60 MHz SA.
