@@ -24,6 +24,19 @@ NSA 测试项支持 LTE B1 或 B3 锚点加 n78C 100+100 MHz 下行，NR 上行�
 
 启用n257k 600mhz mmwave的下行载波聚合
 
+## 未受支持运营商默认开启 5G
+
+Google 在两处限制 5G，模块会同时处理：
+
+1. 框架层：`CarrierSettings/default.pb` 只允许 NSA，没有单独配置的运营商都继承它。模块将默认值改为 NSA + SA。
+2. 基带层：`cfg.db` 中未收录的运营商（如中国电信）使用关闭 5G 的 `wildcard` 配置，模块将其指向 Google 自带的 `wildcard_5gsa`。中国移动、中国联通等 18 个已收录但关闭 5G 的配置会保留原有内容，只叠加 Google 自带的 5G 层。
+
+覆盖文件在每次开机挂载前由当前系统的原厂文件生成，不写入基带 NV。生成失败时只跳过这一部分，载波聚合配置照常加载，日志标签为 `p7pro_nr`。首次安装后会清理一次运营商配置缓存，如果 5G 没有出现，请再重启一次。
+
+中国移动香港原本在基带层只启用 NSA，模块将其改为 NSA + SA。其他已启用 NSA 的运营商（如 csl、3HK）保持 NSA 配置。Google 明确关闭 5G 的专网等运营商不做修改。能否驻留 5G 仍取决于套餐和网络侧是否放行。
+
+已在 Android 17 上实测：中国移动本网和中国移动香港漫游可驻留 n41 SA；未收录的运营商（45507）能发起 SA 注册，但被网络拒绝。中国联通等其余运营商和 Android 16 尚未实测。
+
 ## PC1.5 实验开关
 
 `pc15.sh` 移植了 Shannon Modem Tweaks 的 n41、n77、n78 PC1.5 频段配置，同时更新两张 SIM 对应的清单和条目计数。模块默认关闭此功能，安装和开机时都不会写入基带 NV。首次启用会逐项备份，写入后会读回确认。写入或校验失败时，脚本会尝试恢复原值。[Shannon Modem Tweaks 源码](https://github.com/davwheat/shannon-pixel-modem-tweaks-app/blob/0.2.3/app/src/main/java/dev/davwheat/shannonmodemtweaks/tweaks/nvitems/NrCommHpUePc1Dot5SupportedBands.kt)
