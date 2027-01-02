@@ -1,6 +1,6 @@
 id=p7pro_gfe4j_ca
 name=Pixel 7 Pro GFE4J NR CA
-version=2.0-nr-enable-test
-versionCode=11
+version=2.2-lgu-sa-test
+versionCode=13
 author=kiritake kumi
 description=GFE4J NR CA profiles, plus NSA/SA enabled by default for carriers Google does not support. Includes PC1.5 tooling.

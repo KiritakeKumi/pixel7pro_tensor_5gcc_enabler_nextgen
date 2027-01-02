@@ -11,6 +11,8 @@
 #   Carriers with a manifest of their own but NR off keep it, with the
 #   wildcard-5g and wildcard-5gsa layers added on top.
 #   Selected carriers on the NSA-only wildcard_5g move to wildcard_5gsa.
+#   Selected carriers with an NSA-only manifest of their own get the
+#   wildcard-5gsa layer on top.
 
 nr_settings=/product/etc/CarrierSettings/default.pb
 nr_modem=/vendor/firmware/carrierconfig
@@ -24,6 +26,9 @@ nr_carriers='cn_cmcc cn_cu tw_apt kr_kt in_bsnl my_unifi tr_vf tr_telekom si_t2
 # Carrier ids on the shared NSA-only wildcard_5g manifest that also support SA.
 # 767: China Mobile Hong Kong.
 nr_sa_carriers='767'
+
+# Own manifest that already has the NSA layer, only the SA layer is added.
+nr_sa_manifests='kr_lgu'
 
 # Reads decimal bytes, writes them back as binary.
 nr_write_bytes() {
@@ -87,11 +92,13 @@ nr_patch_settings() {
 
 # Copies manifest $1 to $2, adding both 5G layers after the last SIM specific
 # layer of each slot. That is where Google places them in wildcard_5gsa.
+# With $3 = 2 only the second one, wildcard-5gsa, is added.
 nr_patch_manifest() {
-  od -An -v -tu1 "$1" | awk -v layers="$nr_layers" '
+  local first="${3:-1}"
+  od -An -v -tu1 "$1" | awk -v layers="$nr_layers" -v first="$first" '
     function put(from, to) { for (; from < to; from++) printf "%d ", b[from] }
     function add(slot,  k) {
-      for (k = 1; k <= 2; k++) printf "42 26 8 %d 18 20 %s 64 4 ", slot, layer[slot, k]
+      for (k = first; k <= 2; k++) printf "42 26 8 %d 18 20 %s 64 4 ", slot, layer[slot, k]
     }
     BEGIN {
       if (split(layers, part, "|") != 4) exit 1
@@ -117,7 +124,7 @@ nr_patch_manifest() {
         if (i == last[2]) add(2)
       }
     }' > "$2.txt" && [ -s "$2.txt" ] && nr_write_bytes "$2" < "$2.txt" && rm -f "$2.txt" &&
-    [ "$(wc -c < "$2")" -eq $(($(wc -c < "$1") + 112)) ]
+    [ "$(wc -c < "$2")" -eq $(($(wc -c < "$1") + 56 * (3 - first))) ]
 }
 
 # Repoints the confmap rows from manifest $2 to $3 inside database $1. Both are
@@ -148,7 +155,7 @@ nr_remap_carrier() {
 }
 
 nr_build_modem() {
-  local out="$1" name hash new wildcard wildcard_5g wildcard_5gsa
+  local out="$1" name hash new first wildcard wildcard_5g wildcard_5gsa
   wildcard=$(nr_hash_of manifests wildcard)
   wildcard_5g=$(nr_hash_of manifests wildcard_5g)
   wildcard_5gsa=$(nr_hash_of manifests wildcard_5gsa)
@@ -169,10 +176,12 @@ nr_build_modem() {
     nr_remap_carrier "$out/cfg.db" "$name" "$wildcard_5g" "$wildcard_5gsa" ||
       log -t p7pro_nr "Carrier $name is not on wildcard_5g, left unchanged"
   done
-  for name in $nr_carriers; do
+  for name in $nr_carriers $nr_sa_manifests; do
     hash=$(nr_hash_of manifests "$name")
     [ "$hash" ] || continue
-    nr_patch_manifest "$nr_modem/manifests/$hash" "$out/new" || return 1
+    first=1
+    case " $nr_sa_manifests " in *" $name "*) first=2 ;; esac
+    nr_patch_manifest "$nr_modem/manifests/$hash" "$out/new" "$first" || return 1
     new=$(sha1sum "$out/new")
     new=${new%% *}
     mv "$out/new" "$out/manifests/$new" && nr_remap "$out/cfg.db" "$hash" "$new" || return 1
